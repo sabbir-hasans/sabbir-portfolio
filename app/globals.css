@@ -1,0 +1,64 @@
+@import 'tailwindcss';
+
+/* Site colours. light-dark() picks the second value when the device is in dark mode. */
+@theme {
+  --font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  --color-paper: light-dark(#ffffff, #0f1026);
+  --color-ink: light-dark(#12122b, #ffffff);
+  --color-soft: light-dark(#55566f, #b6b8d3);
+  --color-line: light-dark(#dfe0ea, #30325a);
+  --color-tint: light-dark(#f2f4ff, #191b3b);
+  --color-danger: light-dark(#c00f45, #ff8fae);
+
+  /* The soft page colours are the same in light and dark mode. */
+  --color-night: #12122b;
+  --color-blue: #4357ad;
+  --color-orange: #f0a581;
+  --color-green: #93cfb4;
+  --color-rose: #eca9ba;
+  --color-sun: #f3d88f;
+  --color-sky: #9fd1e6;
+}
+
+/* Full-width section with content up to 1240px */
+@utility band {
+  padding-inline: max(20px, 5vw, calc(50vw - 620px));
+  padding-block: clamp(56px, 8vw, 112px);
+}
+
+/* Coloured backgrounds. Each one also sets the text colours that stay readable on it, in light and dark mode. */
+@utility on-blue { --color-ink: #ffffff; --color-paper: var(--color-blue); background: var(--color-blue); color: #ffffff; }
+@utility on-orange { --color-ink: var(--color-night); --color-paper: #ffffff; background: var(--color-orange); color: var(--color-night); }
+@utility on-green { --color-ink: var(--color-night); --color-paper: #ffffff; background: var(--color-green); color: var(--color-night); }
+@utility on-rose { --color-ink: var(--color-night); --color-paper: #ffffff; background: var(--color-rose); color: var(--color-night); }
+@utility on-sun { --color-ink: var(--color-night); --color-paper: #ffffff; background: var(--color-sun); color: var(--color-night); }
+
+@layer base {
+  html { color-scheme: light dark; }
+  body { @apply flex min-h-dvh flex-col bg-paper font-sans text-[17px] leading-[1.6] text-ink; }
+  main { @apply grow; }
+  button:not(:disabled) { cursor: pointer; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  ::selection { background: var(--color-sun); color: var(--color-night); }
+}
+
+@layer components {
+  .btn { @apply inline-flex min-h-12 items-center rounded-full border-2 border-current px-6 font-bold leading-none no-underline transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-55; }
+  .btn-full { @apply border-ink bg-ink text-paper; }
+  .link { @apply underline decoration-[1.5px] underline-offset-4 hover:decoration-[3px]; }
+  .h1 { @apply text-[clamp(46px,8vw,112px)] font-extrabold leading-[.95] tracking-[-0.04em] text-balance; }
+  .h2 { @apply text-[clamp(32px,4.4vw,56px)] font-extrabold leading-[1.04] tracking-[-0.03em] text-balance; }
+  .h3 { @apply text-[22px] font-bold leading-[1.25] tracking-[-0.01em]; }
+  .points { @apply list-disc space-y-2 pl-5 marker:text-soft; }
+  .input { @apply min-h-12 w-full rounded-xl border-2 border-soft bg-paper px-3.5 py-2.5 text-base text-ink; }
+}
+
+/* The mosaic fills in one test at a time, like a test run. */
+@keyframes tile {
+  from { opacity: 0; transform: scale(.2); }
+}
+.tile { transform-box: fill-box; transform-origin: center; animation: tile .45s cubic-bezier(.2, .8, .3, 1) backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
