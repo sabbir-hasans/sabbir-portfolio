@@ -1,6 +1,6 @@
 # Sabbir Hasan: পোর্টফোলিও
 
-লাইভ সাইট: https://sabbir-hasan-gray.vercel.app
+লাইভ সাইট: https://sabbir-portfolio-mu.vercel.app/
 
 Next.js, React, Tailwind CSS আর PostgreSQL দিয়ে বানানো পোর্টফোলিও। ছবি, resume আর সার্টিফিকেট PostgreSQL-এ থাকে, `/admin` থেকে বদলানো যায়।
 
