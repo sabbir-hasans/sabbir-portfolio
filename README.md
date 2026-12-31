@@ -45,8 +45,10 @@ npm run dev
 | `/` | ছবি, পরিচিতি, timeline, বর্তমান চাকরি, সর্বশেষ প্রজেক্ট, স্কিল, ডিগ্রি আর প্রথম দুটো সার্টিফিকেট |
 | `/experience` | সব চাকরি |
 | `/projects` | সব প্রজেক্ট |
+| `/skills` | সব স্কিল |
 | `/education` | সব শিক্ষাগত যোগ্যতা, ভাষা ও volunteering |
 | `/certifications` | সব সার্টিফিকেট ও description |
+| `/contact` | ইমেইল, LinkedIn ও GitHub |
 | `/admin` | লগইন করে ছবি, resume ও সার্টিফিকেট বদলানো |
 
 ## কোথায় কী বদলাবেন
@@ -58,7 +60,7 @@ npm run dev
 
 ## যোগাযোগ অংশ
 
-সব পেজের নিচে থাকে, কোড `components/Footer.jsx`-এ।
+`/contact` পেজে আর বাকি সব পেজের নিচে থাকে, কোড `components/ContactDetails.jsx`-এ।
 
 ## টেস্ট
 

@@ -10,8 +10,10 @@ const valid = { title: 'API test', issuer: 'Tester', description: 'About it' };
 const pages = [
   ['Experience', '/experience', 'Professional experience'],
   ['Projects', '/projects', 'Projects'],
+  ['Skills', '/skills', 'Technical skills'],
   ['Education', '/education', 'Education'],
   ['Certifications', '/certifications', 'Certifications'],
+  ['Contact', '/contact', 'Contact'],
   ['Sabbir Hasan', '/', 'Md. Sabbir Hasan'],
 ];
 
@@ -63,19 +65,18 @@ test('the timeline opens the job that was clicked @phone', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Lecturer' })).toBeInViewport();
 });
 
-test('Skills and Contact scroll to their section from any page @phone', async ({ page }) => {
-  await page.goto('/projects');
-  await page.getByRole('navigation').getByRole('link', { name: 'Contact' }).click();
-  await expect(page.getByRole('heading', { name: 'Contact' })).toBeInViewport();
-  await page.getByRole('navigation').getByRole('link', { name: 'Skills' }).click();
-  await expect(page.getByRole('heading', { name: 'Technical skills' })).toBeInViewport();
+test('contact details are in the footer, and shown once on the contact page', async ({ page }) => {
+  const email = page.getByRole('link', { name: profile.email });
+  await page.goto('/education');
+  await expect(page.getByRole('contentinfo').locator(email)).toBeVisible();
+  await page.goto('/contact');
+  await expect(page.getByRole('main').locator(email)).toBeVisible();
+  await expect(email).toHaveCount(1);
 });
 
 test('addresses from the earlier site still work', async ({ page }) => {
   await page.goto('/certificates');
   await expect(page).toHaveURL('/certifications');
-  await page.goto('/contact');
-  await expect(page).toHaveURL('/#contact');
 });
 
 test('the resume certificates are there from the start', async ({ page }) => {

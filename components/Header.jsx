@@ -7,10 +7,10 @@ import { profile } from '@/lib/profile.js';
 const links = [
   ['/experience', 'Experience'],
   ['/projects', 'Projects'],
-  ['/#skills', 'Skills'],
+  ['/skills', 'Skills'],
   ['/education', 'Education'],
   ['/certifications', 'Certifications'],
-  ['#contact', 'Contact'], // the footer, which is on every page
+  ['/contact', 'Contact'],
 ];
 
 const item = 'inline-flex min-h-12 shrink-0 items-center hover:underline underline-offset-4';
