@@ -1,113 +1,79 @@
-import Link from 'next/link';
-import BugPicker from '@/components/BugPicker.jsx';
-import Mosaic, { Shape, totalTests } from '@/components/Mosaic.jsx';
+import { FaDownload, FaEnvelope, FaGithub, FaLinkedin } from 'react-icons/fa6';
+import Certificates from '@/components/Certificates.jsx';
+import Job from '@/components/Job.jsx';
+import Project from '@/components/Project.jsx';
+import SeeAll from '@/components/SeeAll.jsx';
+import Skills from '@/components/Skills.jsx';
+import Timeline from '@/components/Timeline.jsx';
+import { listCertificates } from '@/lib/certificates.js';
+import { education, jobs, profile, projects } from '@/lib/profile.js';
 import { fileLinks } from '@/lib/site-files.js';
-import { about, education, mainProject, profile, projects, skills, volunteering } from '@/lib/profile.js';
 
-export const dynamic = 'force-dynamic'; // the photo and resume come from the database
+export const dynamic = 'force-dynamic'; // the photo, resume and certificates come from the database
 
-// Without a database the page still opens, only without the photo and resume.
-const loadFiles = () => fileLinks().catch((err) => {
-  console.error('Could not load the photo and resume:', err);
-  return {};
+// Without a database the page still opens, only without the parts stored there.
+const load = (work, empty) => work.catch((err) => {
+  console.error('Could not read from the database:', err);
+  return empty;
 });
 
 export default async function Home() {
-  const { photo, resume } = await loadFiles();
+  const [{ photo, resume }, certs] = await Promise.all([load(fileLinks(), {}), load(listCertificates(), [])]);
+  const resumeLink = profile.resumeUrl || resume;
+  const [degree, school] = education[0];
   return (
     <main>
-      <section className="band on-blue grid items-center gap-x-[clamp(32px,6vw,96px)] gap-y-12 !pt-[clamp(32px,5vw,72px)] md:grid-cols-[minmax(0,7fr)_minmax(0,6fr)]">
+      <section className="band">
+        <div className="flex items-center justify-between gap-8">
+          <div>
+            <h1 className="h1">{profile.name}</h1>
+            <p className="mt-4 text-[clamp(19px,2.2vw,25px)] font-medium leading-[1.3]">{profile.role}</p>
+          </div>
+          {photo && <img src={photo} alt={profile.name} className="aspect-square w-[clamp(96px,17vw,200px)] shrink-0 rounded-full border-4 border-sheet object-cover object-[50%_25%]" />}
+        </div>
+        <div className="mt-5 max-w-[68ch] space-y-3">{profile.about.map((text) => <p key={text}>{text}</p>)}</div>
+        <div className="mt-6 flex flex-wrap gap-2.5">
+          {resumeLink && <a className="btn btn-full btn-icon" href={resumeLink} download={profile.resumeFileName} aria-label="Download resume" title="Download resume"><FaDownload aria-hidden="true" /></a>}
+          <a className="btn" href={`mailto:${profile.email}`}><FaEnvelope aria-hidden="true" />{profile.email}</a>
+          <a className="btn btn-icon" href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><FaLinkedin aria-hidden="true" /></a>
+          <a className="btn btn-icon" href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><FaGithub aria-hidden="true" /></a>
+        </div>
+      </section>
+
+      <Timeline />
+
+      <section className="band">
+        <h2 className="h2 mb-9">Current job</h2>
+        <Job job={jobs[0]} as="h3" />
+        <SeeAll href="/experience" label="See all experience" />
+      </section>
+
+      <section className="band bg-sheet">
+        <h2 className="h2 mb-9">Latest project</h2>
+        <Project project={projects[0]} as="h3" wide />
+        <SeeAll href="/projects" label="See all projects" />
+      </section>
+
+      <section id="skills" className="band">
+        <h2 className="h2 mb-9">Technical skills</h2>
+        <Skills />
+      </section>
+
+      <section className="band split bg-sheet">
+        <h2 className="h2">Education</h2>
         <div>
-          <h1 className="h1">{profile.name}</h1>
-          <p className="mt-6 text-[clamp(20px,2vw,26px)] font-bold leading-snug tracking-[-0.01em]">{profile.role}</p>
-          <p className="mt-4 max-w-[54ch] text-lg">{profile.intro}</p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <div className="flex flex-wrap gap-3">
-              {resume && <a className="btn btn-full" href={resume} target="_blank" rel="noreferrer">Resume</a>}
-              <Link className={resume ? 'btn' : 'btn btn-full'} href="/projects">See my projects</Link>
-            </div>
-            <div className="flex gap-6 font-bold">
-              <a className="link inline-flex min-h-11 items-center" href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
-              <a className="link inline-flex min-h-11 items-center" href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-            </div>
-          </div>
-        </div>
-        <figure data-testid={photo ? undefined : 'no-photo'}>
-          {photo && <img src={photo} alt={profile.name} className="mb-5 aspect-[5/4] w-full rounded-3xl object-cover object-[50%_25%]" />}
-          <Mosaic rows={photo ? 5 : 7} className="w-full" />
-          <figcaption className="mt-5">
-            <p className="font-bold">{totalTests} tests in my Playwright framework, one shape each</p>
-            <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
-              {mainProject.runs.map(([name, n], i) => (
-                <li key={name} className="flex items-center gap-2"><Shape index={i} className="size-3.5" />{name} {n}</li>
-              ))}
-            </ul>
-          </figcaption>
-        </figure>
-      </section>
-
-      <section className="band">
-        <h2 className="h2 mb-[clamp(28px,4vw,56px)]">Bugs I catch, and how</h2>
-        <BugPicker />
-      </section>
-
-      <section className="band !pt-0">
-        <h2 className="h2 mb-[clamp(20px,3vw,40px)]">Projects</h2>
-        <ul className="border-t-2 border-ink">
-          {[mainProject, ...projects].map((p) => (
-            <li key={p.title} className="border-b border-line">
-              <a href={p.url} target="_blank" rel="noreferrer" className="group grid items-baseline gap-x-12 gap-y-1 py-6 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-                <span className="text-[clamp(22px,2.6vw,34px)] font-bold leading-tight tracking-[-0.025em] decoration-[3px] underline-offset-[6px] group-hover:underline">{p.title}</span>
-                <span className="text-soft">{p.tools}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <Link className="btn mt-8" href="/projects">Read about each project</Link>
-      </section>
-
-      <section className="band bg-tint">
-        <h2 className="h2 mb-[clamp(28px,4vw,56px)]">Skills and tools</h2>
-        <dl className="grid gap-x-12 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-          {skills.map(([name, list]) => (
-            <div key={name}>
-              <dt className="h3">{name}</dt>
-              <dd className="mt-1.5 max-w-[42ch] text-soft">{list}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <section className="band">
-        <h2 className="h2 mb-[clamp(28px,4vw,56px)]">About me</h2>
-        <div className="grid gap-x-12 gap-y-10 md:grid-cols-3">
-          <dl className="space-y-4">
-            {about.map(([what, value]) => (
-              <div key={what}><dt className="text-soft">{what}</dt><dd className="font-bold">{value}</dd></div>
-            ))}
-          </dl>
-          <div>
-            <h3 className="text-soft">Education</h3>
-            <p className="h3 mt-1">{education.degree}</p>
-            <p className="mt-2 text-soft">{education.school}</p>
-          </div>
-          <div>
-            <h3 className="text-soft">Volunteering</h3>
-            <p className="h3 mt-1">{volunteering.title}</p>
-            <p className="mt-2 text-soft">{volunteering.text}</p>
-          </div>
+          <h3 className="h3">{degree}</h3>
+          <p className="mt-1.5 text-soft">{school}</p>
+          <SeeAll href="/education" label="See all education" />
         </div>
       </section>
 
-      {resume && (
-        <section id="resume" aria-labelledby="resume-title" className="band on-sun flex flex-wrap items-end justify-between gap-x-12 gap-y-8 !py-[clamp(48px,6vw,88px)]">
+      {certs.length > 0 && (
+        <section className="band split">
+          <h2 className="h2">Certifications</h2>
           <div>
-            <h2 id="resume-title" className="h2">Resume</h2>
-            <p className="mt-4 max-w-[46ch] text-lg">{profile.resumeText}</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <a className="btn btn-full" href={resume} download={profile.resumeFileName}>Download resume</a>
-            <a className="btn" href={resume} target="_blank" rel="noreferrer">View resume</a>
+            <Certificates certs={certs.slice(0, 2)} as="h3" />
+            <SeeAll href="/certifications" label={certs.length > 2 ? `See all ${certs.length} certifications` : 'See certifications'} />
           </div>
         </section>
       )}

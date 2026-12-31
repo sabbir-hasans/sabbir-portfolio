@@ -7,7 +7,7 @@ import { shrinkImage } from './shrink-image.js';
 
 const kinds = {
   photo: { title: 'Your photo', hint: 'Shown on the home page. A photo with your face in the upper half works best.', accept: 'image/jpeg,image/png,image/webp' },
-  resume: { title: 'Your resume', hint: 'A PDF up to 4 MB. The home page then shows a Resume section where anyone can view or download it.', accept: 'application/pdf' },
+  resume: { title: 'Your resume', hint: 'A PDF up to 4 MB. The home page button uses it only when resumeUrl in lib/profile.js is empty.', accept: 'application/pdf' },
 };
 
 function FileCard({ name, url }) {

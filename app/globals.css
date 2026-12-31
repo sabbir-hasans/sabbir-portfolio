@@ -2,62 +2,52 @@
 
 /* Site colours. light-dark() picks the second value when the device is in dark mode. */
 @theme {
-  --font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
-  --color-paper: light-dark(#ffffff, #0f1026);
-  --color-ink: light-dark(#12122b, #ffffff);
-  --color-soft: light-dark(#55566f, #b6b8d3);
-  --color-line: light-dark(#dfe0ea, #30325a);
-  --color-tint: light-dark(#f2f4ff, #191b3b);
-  --color-danger: light-dark(#c00f45, #ff8fae);
-
-  /* The soft page colours are the same in light and dark mode. */
-  --color-night: #12122b;
-  --color-blue: #4357ad;
-  --color-orange: #f0a581;
-  --color-green: #93cfb4;
-  --color-rose: #eca9ba;
-  --color-sun: #f3d88f;
-  --color-sky: #9fd1e6;
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+  --color-paper: light-dark(#e9eaec, #141517);
+  --color-sheet: light-dark(#ffffff, #1c1e21);
+  --color-ink: light-dark(#111214, #f1f2f4);
+  --color-soft: light-dark(#54575d, #a9adb5);
+  --color-line: light-dark(#c9cbd0, #3a3d43);
+  --color-danger: light-dark(#b3123f, #ff8fae);
+  /* The same in light and dark mode */
+  --color-mark: #ff4f00; /* used sparingly: the current job, the open page and list marks */
+  --color-night: #111214;
 }
 
-/* Full-width section with content up to 1240px */
+/* Full-width section with content up to 1200px */
 @utility band {
-  padding-inline: max(20px, 5vw, calc(50vw - 620px));
-  padding-block: clamp(56px, 8vw, 112px);
+  padding-inline: max(18px, 5vw, calc(50vw - 600px));
+  padding-block: clamp(44px, 6vw, 84px);
 }
 
-/* Coloured backgrounds. Each one also sets the text colours that stay readable on it, in light and dark mode. */
-@utility on-blue { --color-ink: #ffffff; --color-paper: var(--color-blue); background: var(--color-blue); color: #ffffff; }
-@utility on-orange { --color-ink: var(--color-night); --color-paper: #ffffff; background: var(--color-orange); color: var(--color-night); }
-@utility on-green { --color-ink: var(--color-night); --color-paper: #ffffff; background: var(--color-green); color: var(--color-night); }
-@utility on-rose { --color-ink: var(--color-night); --color-paper: #ffffff; background: var(--color-rose); color: var(--color-night); }
-@utility on-sun { --color-ink: var(--color-night); --color-paper: #ffffff; background: var(--color-sun); color: var(--color-night); }
+/* A narrow column for the heading and a wide one for the content */
+@utility split {
+  @apply grid gap-x-12 gap-y-7 min-[861px]:grid-cols-[minmax(0,1fr)_minmax(0,3fr)];
+}
 
 @layer base {
-  html { color-scheme: light dark; }
-  body { @apply flex min-h-dvh flex-col bg-paper font-sans text-[17px] leading-[1.6] text-ink; }
+  html { color-scheme: light dark; scroll-padding-top: 64px; }
+  body { @apply flex min-h-dvh flex-col overflow-x-clip bg-paper font-sans text-[17px] leading-[1.55] text-ink; }
   main { @apply grow; }
   button:not(:disabled) { cursor: pointer; }
-  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-  ::selection { background: var(--color-sun); color: var(--color-night); }
+  :focus-visible { outline: 3px solid var(--color-mark); outline-offset: 3px; }
 }
 
 @layer components {
-  .btn { @apply inline-flex min-h-12 items-center rounded-full border-2 border-current px-6 font-bold leading-none no-underline transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-55; }
-  .btn-full { @apply border-ink bg-ink text-paper; }
-  .link { @apply underline decoration-[1.5px] underline-offset-4 hover:decoration-[3px]; }
-  .h1 { @apply text-[clamp(46px,8vw,112px)] font-extrabold leading-[.95] tracking-[-0.04em] text-balance; }
-  .h2 { @apply text-[clamp(32px,4.4vw,56px)] font-extrabold leading-[1.04] tracking-[-0.03em] text-balance; }
-  .h3 { @apply text-[22px] font-bold leading-[1.25] tracking-[-0.01em]; }
-  .points { @apply list-disc space-y-2 pl-5 marker:text-soft; }
-  .input { @apply min-h-12 w-full rounded-xl border-2 border-soft bg-paper px-3.5 py-2.5 text-base text-ink; }
+  .btn { @apply inline-flex min-h-[46px] items-center gap-2.5 rounded-lg border-[1.5px] border-current px-5 font-medium leading-tight no-underline hover:bg-sheet disabled:opacity-55; }
+  .btn svg { @apply size-[1.15em] shrink-0; }
+  .btn-icon { @apply w-[46px] justify-center px-0; }
+  .btn-icon svg { @apply size-5; }
+  .btn-full { @apply border-ink bg-ink text-paper hover:bg-ink hover:underline; }
+  .link { @apply underline underline-offset-4 hover:decoration-2; }
+  .h1 { @apply text-[clamp(38px,7vw,76px)] font-semibold leading-none tracking-[-0.04em]; }
+  .h2 { @apply text-[clamp(30px,4vw,44px)] font-semibold leading-[1.05] tracking-[-0.03em]; }
+  .h3 { @apply text-[21px] font-semibold leading-[1.25] tracking-[-0.01em]; }
+  .points { @apply space-y-2.5; }
+  .points li { @apply relative max-w-[74ch] pl-5; }
+  .points li::before { content: ''; @apply absolute left-0 top-[.7em] h-0.5 w-2 bg-mark; }
+  .input { @apply min-h-12 w-full rounded-lg border-[1.5px] border-soft bg-sheet px-3.5 py-2.5 text-base text-ink; }
 }
-
-/* The mosaic fills in one test at a time, like a test run. */
-@keyframes tile {
-  from { opacity: 0; transform: scale(.2); }
-}
-.tile { transform-box: fill-box; transform-origin: center; animation: tile .45s cubic-bezier(.2, .8, .3, 1) backwards; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }

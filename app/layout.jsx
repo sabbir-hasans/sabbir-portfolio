@@ -1,4 +1,4 @@
-import '@fontsource-variable/schibsted-grotesk/wght.css';
+import '@fontsource-variable/geist/wght.css';
 import Footer from '@/components/Footer.jsx';
 import Header from '@/components/Header.jsx';
 import { profile } from '@/lib/profile.js';
@@ -11,7 +11,7 @@ const siteUrl = process.env.SITE_URL
 export const metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: `${profile.name}, Software QA Engineer`, template: `%s, ${profile.name}` },
-  description: 'Software QA Engineer: Playwright automation, API testing and manual testing. Projects, experience and certificates.',
+  description: 'Software QA Engineer: Playwright automation, API testing and manual testing. Experience, projects, skills and certificates.',
   openGraph: { type: 'website', siteName: profile.name },
   twitter: { card: 'summary_large_image' },
 };

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { profile } from '../lib/profile.js';
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const PDF = Buffer.from('%PDF-1.4\n%%EOF');
@@ -7,11 +8,11 @@ const pdf = { name: 'cv.pdf', mimeType: 'application/pdf', buffer: PDF };
 const valid = { title: 'API test', issuer: 'Tester', description: 'About it' };
 
 const pages = [
-  ['Home', '/', 'Md. Sabbir Hasan'],
+  ['Experience', '/experience', 'Professional experience'],
   ['Projects', '/projects', 'Projects'],
-  ['Experience', '/experience', 'Experience'],
-  ['Certificates', '/certificates', 'Certificates'],
-  ['Contact', '/contact', 'Need a tester on your team?'],
+  ['Education', '/education', 'Education'],
+  ['Certifications', '/certifications', 'Certifications'],
+  ['Sabbir Hasan', '/', 'Md. Sabbir Hasan'],
 ];
 
 async function login(page) {
@@ -25,28 +26,62 @@ async function login(page) {
 test('the menu opens every page, and none scrolls sideways @phone', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/contact');
+  await page.goto('/');
   for (const [label, path, heading] of pages) {
     const link = page.getByRole('navigation').getByRole('link', { name: label });
     await link.click();
     await expect(page).toHaveURL(path);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
-    await expect(link).toHaveAttribute('aria-current', 'page');
+    if (path !== '/') await expect(link).toHaveAttribute('aria-current', 'page');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
   expect(errors).toEqual([]);
 });
 
-test('picking a bug explains how it is caught @phone', async ({ page }) => {
+test('the home page shows the newest of each, and links to the rest @phone', async ({ page }) => {
+  const main = page.getByRole('main');
+  const all = [
+    ['See all experience', 'article', 1, 4],
+    ['See all projects', 'article', 1, 3],
+    ['See all education', 'article', 0, 3],
+    ['See all 4 certifications', 'li:has(a[href^="http"])', 2, 4],
+  ];
+  for (const [button, items, onHome, onPage] of all) {
+    await page.goto('/');
+    const section = main.locator('section', { has: page.getByRole('link', { name: button }) });
+    await expect(section.locator(items)).toHaveCount(onHome);
+    await section.getByRole('link', { name: button }).click();
+    await expect(page).not.toHaveURL(/\/$/);
+    await expect(main.locator(items)).toHaveCount(onPage);
+  }
+});
+
+test('the timeline opens the job that was clicked @phone', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Auth gap' }).click();
-  await expect(page.getByTestId('bug-note')).toContainText('invalid tokens');
+  await page.getByRole('region', { name: 'Career timeline' }).getByRole('link', { name: 'Lecturer' }).click();
+  await expect(page).toHaveURL('/experience#lecturer');
+  await expect(page.getByRole('heading', { name: 'Lecturer' })).toBeInViewport();
+});
+
+test('Skills and Contact scroll to their section from any page @phone', async ({ page }) => {
+  await page.goto('/projects');
+  await page.getByRole('navigation').getByRole('link', { name: 'Contact' }).click();
+  await expect(page.getByRole('heading', { name: 'Contact' })).toBeInViewport();
+  await page.getByRole('navigation').getByRole('link', { name: 'Skills' }).click();
+  await expect(page.getByRole('heading', { name: 'Technical skills' })).toBeInViewport();
+});
+
+test('addresses from the earlier site still work', async ({ page }) => {
+  await page.goto('/certificates');
+  await expect(page).toHaveURL('/certifications');
+  await page.goto('/contact');
+  await expect(page).toHaveURL('/#contact');
 });
 
 test('the resume certificates are there from the start', async ({ page }) => {
-  await page.goto('/certificates');
+  await page.goto('/certifications');
   await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(4);
-  await expect(page.getByRole('link', { name: 'Verify certificate' })).toHaveCount(4);
+  await expect(page.getByRole('link', { name: /^Verify certificate/ })).toHaveCount(4);
 });
 
 test('admin adds, edits and deletes a certificate that visitors can see', async ({ page, browser }) => {
@@ -67,10 +102,10 @@ test('admin adds, edits and deletes a certificate that visitors can see', async 
   await expect(page.getByText('Changes saved')).toBeVisible();
 
   const visitor = await (await browser.newContext()).newPage();
-  await visitor.goto('/certificates');
+  await visitor.goto('/certifications');
   await expect(visitor.getByText('Second text')).toBeVisible();
   await expect(visitor.getByText('Tester, May 2026')).toBeVisible();
-  await visitor.getByRole('button', { name: 'Enlarge ZZ Test' }).click();
+  await visitor.getByRole('button', { name: 'View image: ZZ Test' }).click();
   await expect(visitor.getByRole('dialog')).toBeVisible();
   await visitor.getByRole('button', { name: 'Close' }).click();
   await expect(visitor.getByRole('dialog')).toBeHidden();
@@ -85,8 +120,8 @@ test('admin adds, edits and deletes a certificate that visitors can see', async 
 test('the photo and resume appear on the home page, and can be removed', async ({ page, browser }) => {
   const visitor = await (await browser.newContext()).newPage();
   await visitor.goto('/');
-  await expect(visitor.getByTestId('no-photo')).toBeVisible();
-  await expect(visitor.getByRole('link', { name: 'Resume' })).toHaveCount(0);
+  await expect(visitor.getByRole('img', { name: 'Md. Sabbir Hasan' })).toHaveCount(0);
+  await expect(visitor.getByRole('link', { name: 'Download resume' })).toHaveAttribute('href', profile.resumeUrl);
 
   await login(page);
   await page.getByLabel('Upload photo').setInputFiles(png);
@@ -98,20 +133,15 @@ test('the photo and resume appear on the home page, and can be removed', async (
   const photo = visitor.getByRole('img', { name: 'Md. Sabbir Hasan' });
   await expect(photo).toBeVisible();
   expect(await photo.evaluate((img) => img.decode().then(() => img.naturalWidth))).toBeGreaterThan(0);
-  const href = await visitor.getByRole('link', { name: 'Resume', exact: true }).getAttribute('href');
+  const href = await page.getByRole('region', { name: 'Your resume' }).getByRole('link', { name: 'Open' }).getAttribute('href');
   expect((await visitor.request.get(href)).headers()['content-type']).toBe('application/pdf');
-  const [download] = await Promise.all([
-    visitor.waitForEvent('download'),
-    visitor.getByRole('link', { name: 'Download resume' }).click(),
-  ]);
-  expect(download.suggestedFilename()).toBe('Sabbir-Hasan-QA-Engineer-Resume.pdf');
 
   await page.getByRole('region', { name: 'Your photo' }).getByRole('button', { name: 'Remove' }).click();
   await expect(page.getByText('Removed')).toBeVisible();
   await page.getByRole('region', { name: 'Your resume' }).getByRole('button', { name: 'Remove' }).click();
   await expect(page.getByLabel('Upload resume')).toBeAttached();
   await visitor.reload();
-  await expect(visitor.getByTestId('no-photo')).toBeVisible();
+  await expect(photo).toHaveCount(0);
 });
 
 test.describe('API', () => {

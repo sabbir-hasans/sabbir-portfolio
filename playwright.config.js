@@ -22,7 +22,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'node tests/reset-database.js --create && npm run build && npm start -- -p 3100',
-    url: `${baseURL}/contact`,
+    url: `${baseURL}/experience`,
     timeout: 180_000,
     env: {
       DATABASE_SCHEMA: 'portfolio_test',

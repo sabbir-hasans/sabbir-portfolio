@@ -28,7 +28,7 @@ function Editor({ cert, onSaved, onCancel }) {
 
   return (
     <form method="post" className="grid gap-4.5" onSubmit={submit}>
-      <h2 className="text-[28px] font-extrabold leading-tight">{cert ? 'Edit certificate' : 'Add a certificate'}</h2>
+      <h2 className="text-[28px] font-semibold leading-tight">{cert ? 'Edit certificate' : 'Add a certificate'}</h2>
       <Field label="Title"><input className="input" name="title" defaultValue={cert?.title} maxLength={160} required /></Field>
       <Field label="Issuer" hint="For example Udemy or Ostad"><input className="input" name="issuer" defaultValue={cert?.issuer} maxLength={100} required /></Field>
       <Field label="Description" hint="What the course covered and what you learned">
@@ -85,7 +85,7 @@ export default function Manager({ certs }) {
     <div className="grid items-start gap-[clamp(32px,5vw,72px)] md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <Editor key={formKey} cert={editing} onSaved={done} onCancel={() => edit(null)} />
       <div>
-        <h2 className="text-[28px] font-extrabold leading-tight">Your certificates ({certs.length})</h2>
+        <h2 className="text-[28px] font-semibold leading-tight">Your certificates ({certs.length})</h2>
         <p role="status" className="font-bold">{message}</p>
         {error && <p role="alert" className="font-bold text-danger">{error}</p>}
         <ul className="mt-5 border-t-2 border-ink">
